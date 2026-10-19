@@ -1,11 +1,9 @@
 #!/usr/bin/env node
 import { Command } from "commander";
 import path from "node:path";
-import {exec} from 'child_process'
-import { mkdir, writeFile} from "node:fs/promises";
-import { pathExists, cloneRepo, logError } from "./utils/index.js";
-import { pathToFileURL } from "node:url";
-import { write } from "node:fs";
+import { mkdir } from "node:fs/promises";
+import { pathExists, cloneRepo, logError, generateFileFromScript } from "./utils/index.js";
+
 interface ForgeOptions {
     new?: string;
     add?: string;
@@ -24,39 +22,43 @@ program
         if (!projectName) return;
 
         const projectPath = path.resolve(process.cwd(), projectName);
-        const templateURL = "https://github.com/Kziboh/cchub-frontend-template.git";
-        const templatesPath = `${projectPath}/templates`
-        const deployScripts = `${templatesPath}/deploy_scripts`
+        const templateRepoUrl = "https://github.com/Kziboh/cchub-frontend-template.git";
+        const generatorScriptsDir = path.join(projectPath, "templates");
+        const filesToGenerate = [
+            {
+                generatorScriptPath: path.join(generatorScriptsDir, "deploy_scripts", "stage_deploy.js"),
+                outputPath: path.join(projectPath, "deploy", "stage_deploy.sh"),
+            },
+            {
+                generatorScriptPath: path.join(generatorScriptsDir, "deploy_scripts", "stage_deploy.js"),
+                outputPath: path.join(projectPath, "deploy", "prod_deploy.sh"),
+            },
+            {
+                generatorScriptPath: path.join(generatorScriptsDir, "docker.js"),
+                outputPath: path.join(projectPath, "Dockerfile"),
+            },
+            {
+                generatorScriptPath: path.join(generatorScriptsDir, "gitlab.js"),
+                outputPath: path.join(projectPath, ".gitlab-ci.yml"),
+            },
+        ];
 
         if (await pathExists(projectPath)) {
             logError(`Directory "${projectName}" already exists. Choose a different name.`);
-            process.exit();
-        } 
-        const cloningSucced = await cloneRepo(templateURL, projectPath)
-        if(!cloningSucced)  {
-            logError(`Directory "${projectName}" already exists. Choose a different name.`);
-            process.exit();
+            process.exit(1);
         }
-        // create deploy folder
-        await mkdir(`${projectPath}/deploy`);
 
-        const stage_deploy_script = path.resolve(`${deployScripts}/stage_deploy.js`)
-    
-        const mod = await import(pathToFileURL(stage_deploy_script).href);
-        const exported = mod.default?? mod
-        const result = typeof exported === "function" ? await exported() : exported;
-        console.log(typeof exported, result)
-        if (typeof result !== "string") {
-            throw new Error(`Expected a string from ${stage_deploy_script}, got ${typeof result}`);
-          }
-        await writeFile(`${projectPath}/deploy/deploy_to_stage.sh`,result)
-        exec(`node "${stage_deploy_script}"`,(err,stdout)=>{
-            if(err){
-                logError(err.message);
-            }
-            console.log(`Output: ${stdout}`);
-        })
+        const cloneSucceeded = await cloneRepo(templateRepoUrl, projectPath);
+        if (!cloneSucceeded) {
+            logError(`Failed to clone the template repository from ${templateRepoUrl}.`);
+            process.exit(1);
+        }
 
+        await mkdir(path.join(projectPath, "deploy"));
+
+        for (const { generatorScriptPath, outputPath } of filesToGenerate) {
+            await generateFileFromScript(generatorScriptPath, outputPath);
+        }
     });
 
 await program.parseAsync();
