@@ -3,6 +3,7 @@ import { Command } from "commander";
 import path from "node:path";
 import { mkdir, rm } from "node:fs/promises";
 import utils from "./utils/index.js";
+import { simpleGit } from "simple-git";
 
 interface ForgeOptions {
     new?: string;
@@ -63,8 +64,12 @@ program
                 process.exit(1);
             }
         }
-        await utils.updatePackageJson(path.join(projectPath, "package.json"), projectName);
-        await rm(generatorScriptsDir,{recursive: true});
+        await Promise.all([
+            utils.updatePackageJson(path.join(projectPath, "package.json"), projectName),
+            rm(generatorScriptsDir, { recursive: true }),
+            rm(path.join(projectPath, '.git'), { recursive: true, force: true }),
+        ])
+        await simpleGit(projectPath).init(["--initial-branch=main"]);
         utils.logSuccess(`Project ${projectName} created successfully`);
 
     });
