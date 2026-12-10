@@ -2,8 +2,10 @@ import chalk from "chalk";
 import fs from "node:fs/promises";
 import { simpleGit } from "simple-git";
 import { pathToFileURL } from "node:url";
+import { rm, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
 
-const pathExists = async (target: string): Promise<boolean> => {
+const fileExists = async (target: string): Promise<boolean> => {
     try {
         await fs.access(target);
         return true;
@@ -25,25 +27,60 @@ const logError = (message: string) => {
     return console.error(chalk.red(message))
 }
 
+const logSuccess = (message: string) => {
+    return console.log(chalk.green(message))
+}
+
 // Imports a JS script and returns the string it exports (or the string returned by its exported function)
 const getScriptOutput = async (scriptPath: string): Promise<string> => {
     const scriptModule = await import(pathToFileURL(scriptPath).href);
     const exported = scriptModule.default ?? scriptModule;
-    const output = typeof exported === "function" ? await exported() : exported;
+    const args = scriptPath.endsWith("gitlab.js") ? ["arn:aws:iam::126364778839:role/admin"] : [];
+    const output = typeof exported === "function" ? await exported(...args) : exported;
     if (typeof output !== "string") {
         throw new Error(`Expected a string from ${scriptPath}, got ${typeof output}`);
     }
     return output;
 };
 
-const generateFileFromScript = async (scriptPath: string, outputPath: string): Promise<void> => {
-    const content = await getScriptOutput(scriptPath);
-    await fs.writeFile(outputPath, content);
+const updatePackageJson = async (filePath: string, projectName: string): Promise<void> => {
+    try {
+        const content = await readFile(filePath, "utf8");
+        const packageJson = JSON.parse(content);
+        packageJson.name = projectName.toLowerCase().replace(/ /g, "-");
+        await writeFile(filePath, JSON.stringify(packageJson, null, 2) + "\n");
+    } catch (err) {
+        const reason = err instanceof Error ? err.message : String(err);
+        logError(`Couldn't set the project name (${reason}). Update "name" in ${filePath} yourself.`);
+    }
+}
+
+const generateFileFromScript = async (scriptPath: string, outputPath: string, projectPath: string): Promise<boolean> => {
+    if (await fileExists(scriptPath)) {
+        const content = await getScriptOutput(scriptPath);
+        try {
+            await fs.writeFile(outputPath, content);
+            return true;
+        } catch {
+            logError(`Failed to write to ${outputPath}`);
+            return false;
+        }
+    } else {
+        logError(`The script ${scriptPath} does not exist`);
+        await rm(projectPath, { recursive: true });
+        logError(`The project ${projectPath} has been deleted, please try again`);
+        process.exit(1);
+    }
+
+
 };
 
-export {
-    pathExists,
+const utils = {
+    fileExists,
     cloneRepo,
     logError,
+    logSuccess,
     generateFileFromScript,
-};
+    updatePackageJson,
+}
+export default utils;

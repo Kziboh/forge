@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 import { Command } from "commander";
 import path from "node:path";
-import { mkdir } from "node:fs/promises";
-import { pathExists, cloneRepo, logError, generateFileFromScript } from "./utils/index.js";
+import { mkdir, rm } from "node:fs/promises";
+import utils from "./utils/index.js";
 
 interface ForgeOptions {
     new?: string;
@@ -30,7 +30,7 @@ program
                 outputPath: path.join(projectPath, "deploy", "stage_deploy.sh"),
             },
             {
-                generatorScriptPath: path.join(generatorScriptsDir, "deploy_scripts", "stage_deploy.js"),
+                generatorScriptPath: path.join(generatorScriptsDir, "deploy_scripts", "prod_deploy.js"),
                 outputPath: path.join(projectPath, "deploy", "prod_deploy.sh"),
             },
             {
@@ -43,22 +43,30 @@ program
             },
         ];
 
-        if (await pathExists(projectPath)) {
-            logError(`Directory "${projectName}" already exists. Choose a different name.`);
+        if (await utils.fileExists(projectPath)) {
+            utils.logError(`Directory "${projectName}" already exists. Choose a different name.`);
             process.exit(1);
         }
 
-        const cloneSucceeded = await cloneRepo(templateRepoUrl, projectPath);
+        const cloneSucceeded = await utils.cloneRepo(templateRepoUrl, projectPath);
         if (!cloneSucceeded) {
-            logError(`Failed to clone the template repository from ${templateRepoUrl}.`);
+            utils.logError(`Failed to clone the template repository from ${templateRepoUrl}.`);
             process.exit(1);
         }
 
         await mkdir(path.join(projectPath, "deploy"));
 
         for (const { generatorScriptPath, outputPath } of filesToGenerate) {
-            await generateFileFromScript(generatorScriptPath, outputPath);
+            const succeeded = await utils.generateFileFromScript(generatorScriptPath, outputPath, projectPath);
+            if (!succeeded) {
+                utils.logError(`Failed to generate file from ${generatorScriptPath} to ${outputPath}`);
+                process.exit(1);
+            }
         }
+        await utils.updatePackageJson(path.join(projectPath, "package.json"), projectName);
+        await rm(generatorScriptsDir,{recursive: true});
+        utils.logSuccess(`Project ${projectName} created successfully`);
+
     });
 
 await program.parseAsync();
