@@ -27,15 +27,19 @@ const logError = (message: string) => {
     return console.error(chalk.red(message))
 }
 
+const logInfo = (message: string) => {
+    return console.log(chalk.cyan(message))
+}
+
 const logSuccess = (message: string) => {
     return console.log(chalk.green(message))
 }
 
 // Imports a JS script and returns the string it exports (or the string returned by its exported function)
-const getScriptOutput = async (scriptPath: string): Promise<string> => {
+const getScriptOutput = async (scriptPath: string, roleArn: string): Promise<string> => {
     const scriptModule = await import(pathToFileURL(scriptPath).href);
     const exported = scriptModule.default ?? scriptModule;
-    const args = scriptPath.endsWith("gitlab.js") ? ["arn:aws:iam::126364778839:role/admin"] : [];
+    const args = scriptPath.endsWith("gitlab.js") ? [roleArn] : [];
     const output = typeof exported === "function" ? await exported(...args) : exported;
     if (typeof output !== "string") {
         throw new Error(`Expected a string from ${scriptPath}, got ${typeof output}`);
@@ -55,9 +59,9 @@ const updatePackageJson = async (filePath: string, projectName: string): Promise
     }
 }
 
-const generateFileFromScript = async (scriptPath: string, outputPath: string, projectPath: string): Promise<boolean> => {
+const generateFileFromScript = async (scriptPath: string, outputPath: string, projectPath: string, roleArn: string): Promise<boolean> => {
     if (await fileExists(scriptPath)) {
-        const content = await getScriptOutput(scriptPath);
+        const content = await getScriptOutput(scriptPath, roleArn);
         try {
             await fs.writeFile(outputPath, content);
             return true;
@@ -79,6 +83,7 @@ const utils = {
     fileExists,
     cloneRepo,
     logError,
+    logInfo,
     logSuccess,
     generateFileFromScript,
     updatePackageJson,
