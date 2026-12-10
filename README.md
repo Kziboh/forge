@@ -38,6 +38,12 @@ This means the template can be updated without releasing a new version of forge.
 
 The pipeline uses GitLab's OpenID Connect (OIDC) token to assume an AWS role for each deploy job. AWS returns temporary credentials, so there are no long-lived access keys to store in GitLab, leak or rotate.
 
+### SSM instead of SSH
+
+The deploy scripts send their commands to each server through AWS Systems Manager, not over SSH. The SSM agent on the server connects out to AWS, so deploying needs no open port 22, and there are no SSH keys to store in CI.
+
+Together with OIDC, this means the pipeline holds no long-lived secrets: access comes from temporary credentials, and what it can do is controlled by IAM.
+
 ## Requirements
 
 - Node.js 22.13 or later
@@ -133,7 +139,7 @@ The pipeline is written for GitLab.com and deploys to EC2 instances through AWS 
 
 The deploy scripts expect an Ubuntu instance with:
 
-- the SSM agent running
+- the SSM agent running, and an instance profile that includes the `AmazonSSMManagedInstanceCore` policy
 - Git, Docker with Docker Compose, and nginx
 
 The app is checked out to `/var/www/html/<project-name>`. Configuring nginx to serve it is up to you.

@@ -8,7 +8,6 @@ import inquirer from "inquirer";
 
 interface ForgeOptions {
     new?: string;
-    add?: string;
     roleArn?: string;
 }
 
@@ -22,7 +21,6 @@ program
     .description("Project setup toolkit.")
     .version("0.1.0")
     .option("-n, --new <project-name>", "Name of the new project")
-    .option("-a, --add <template>", "Include a template in the project")
     .option("--role-arn <arn>", "AWS role the GitLab pipeline assumes")
     .action(async ({ new: projectName, roleArn }: ForgeOptions) => {
         if (!projectName) return;
