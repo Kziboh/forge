@@ -1,7 +1,7 @@
 {
   "name": "@kziboh/forge",
-  "version": "1.0.0",
-  "description": "CLI that creates a new project from a template, with Docker, GitLab CI and deploy scripts.",
+  "version": "0.1.0",
+  "description": "CLI that creates a new Next.js project from a template, with Docker, GitLab CI and deploy scripts.",
   "bin": {
     "forge": "./dist/app.js"
   },
@@ -15,7 +15,13 @@
     "prepare": "tsc",
     "start": "node dist/app.js"
   },
-  "keywords": [],
+  "keywords": [
+    "cli",
+    "nextjs",
+    "scaffolding",
+    "docker",
+    "gitlab-ci"
+  ],
   "author": {
     "name": "Karen Ziboh",
     "url": "https://github.com/Kziboh"

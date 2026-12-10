@@ -28,7 +28,7 @@ program
         if (!projectName) return;
 
         const projectPath = path.resolve(process.cwd(), projectName);
-        const templateRepoUrl = "https://github.com/Kziboh/cchub-frontend-template.git";
+        const templateRepoUrl = "https://github.com/Kziboh/frontend-template.git";
         const generatorScriptsDir = path.join(projectPath, "templates");
         const filesToGenerate = [
             {
