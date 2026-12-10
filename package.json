@@ -1,8 +1,7 @@
 {
   "name": "@kziboh/forge",
   "version": "1.0.0",
-  "description": "",
-  "main": "app.js",
+  "description": "CLI that creates a new project from a template, with Docker, GitLab CI and deploy scripts.",
   "bin": {
     "forge": "./dist/app.js"
   },
@@ -14,13 +13,18 @@
     "build": "tsc",
     "build:watch": "tsc --watch",
     "prepare": "tsc",
-    "start": "node dist/app.js",
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "serve": "tsx watch --env-file=.env ./src/path.ts import"
+    "start": "node dist/app.js"
   },
   "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "author": {
+    "name": "Karen Ziboh",
+    "url": "https://github.com/Kziboh"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Kziboh/forge.git"
+  },
+  "license": "MIT",
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
