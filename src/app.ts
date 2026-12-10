@@ -72,11 +72,11 @@ program
                     {
                         type: "input",
                         name: "roleArn",
-                        message: "AWS role ARN for deployments:",
-                        validate: (value: string) => isRoleArn(value.trim()) || "Enter a full role ARN",
+                        message: "AWS role ARN for deployments (press Enter to skip):",
+                        validate: (value: string) => !value.trim() || isRoleArn(value.trim()) || "Enter a full role ARN, or leave it empty",
                     },
                 ]);
-                roleArn = String(answers.roleArn).trim();
+                roleArn = String(answers.roleArn).trim() || undefined;
             } catch {
                 // Ctrl+C at the prompt: remove the half-made project
                 await rm(projectPath, { recursive: true, force: true });
