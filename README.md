@@ -16,12 +16,12 @@ At my last job, every new project started with the same hour of setup: the Next.
 2. Asks for the AWS role the pipeline should use.
 3. Generates these files:
 
-   | File | Purpose |
-   |---|---|
-   | `Dockerfile` | Multi-stage build on Node 22 |
-   | `.gitlab-ci.yml` | Lint, build and test on merge requests, then deploy |
-   | `deploy/stage_deploy.sh` | Deploys the `dev` branch to staging |
-   | `deploy/prod_deploy.sh` | Deploys the `main` branch to production |
+   | File                     | Purpose                                             |
+   | ------------------------ | --------------------------------------------------- |
+   | `Dockerfile`             | Multi-stage build on Node 22                        |
+   | `.gitlab-ci.yml`         | Lint, build and test on merge requests, then deploy |
+   | `deploy/stage_deploy.sh` | Deploys the `dev` branch to staging                 |
+   | `deploy/prod_deploy.sh`  | Deploys the `main` branch to production             |
 
 4. Sets the project name in `package.json` and `package-lock.json`.
 5. Starts a fresh Git repository on `main`, with no link to the template.
@@ -93,12 +93,12 @@ cp .env.example .env.local
 npm run dev
 ```
 
-| Command or option | Description |
-|---|---|
+| Command or option       | Description                                |
+| ----------------------- | ------------------------------------------ |
 | `nextjs <project-name>` | Create a new Next.js project (also `next`) |
-| `--role-arn <arn>` | AWS role the GitLab pipeline assumes |
-| `-V, --version` | Show the version |
-| `-h, --help` | Show help |
+| `--role-arn <arn>`      | AWS role the GitLab pipeline assumes       |
+| `-V, --version`         | Show the version                           |
+| `-h, --help`            | Show help                                  |
 
 ## Setting up deployment
 

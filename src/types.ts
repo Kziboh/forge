@@ -1,3 +1,3 @@
-export interface ForgeOptions {
-    roleArn?: string;
+export interface NextjsOptions {
+  roleArn?: string;
 }
