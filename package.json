@@ -15,7 +15,8 @@
     "prepare": "tsc",
     "start": "node dist/app.js",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "prepublishOnly": "rm -rf dist && tsc"
   },
   "keywords": [
     "cli",
@@ -33,6 +34,9 @@
     "url": "git+https://github.com/Kziboh/forge.git"
   },
   "license": "MIT",
+  "engines": {
+    "node": ">=22.13"
+  },
   "devEngines": {
     "packageManager": {
       "name": "pnpm",

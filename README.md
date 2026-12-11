@@ -6,6 +6,10 @@ A command-line tool that creates a new Next.js project with Docker, a GitLab CI 
 forge nextjs my-app
 ```
 
+## Demo
+
+![Running forge nextjs my-app, which clones the template, generates the Dockerfile, CI pipeline and deploy scripts, then lists the new project](docs/demo.gif)
+
 ## Why it exists
 
 At my last job, every new project started with the same hour of setup: the Next.js boilerplate, the Dockerfile, the CI pipeline and the deploy scripts, copied by hand and slightly different each time. Forge does it in one command.
