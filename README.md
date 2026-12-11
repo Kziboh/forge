@@ -100,6 +100,32 @@ npm run dev
 | `-V, --version`         | Show the version                           |
 | `-h, --help`            | Show help                                  |
 
+### Safe project names
+
+The name becomes a folder, so forge only accepts letters, numbers, spaces, `.`, `_` and `-`, starting with a letter or number, and up to 214 characters. This stops names like `../other-folder` from writing files outside the current directory.
+
+The `name` in `package.json` is the project name in lowercase, with spaces turned into hyphens: `My App` becomes `my-app`.
+
+## Template structure
+
+forge only works with a template laid out the way it expects. The template is cloned from `Kziboh/frontend-template`, set by `templateRepoUrl` in `src/commands/nextjs.ts`. If you point forge at another repository, keep this structure:
+
+```
+templates/
+  docker.js                    -> Dockerfile
+  gitlab.js                    -> .gitlab-ci.yml
+  deploy_scripts/
+    stage_deploy.js            -> deploy/stage_deploy.sh
+    prod_deploy.js             -> deploy/prod_deploy.sh
+package.json                   (forge sets its "name")
+package-lock.json              (optional, forge sets its "name" too)
+```
+
+- Each script in `templates/` must default-export a function that returns the file's contents as a string. Exporting the string itself also works.
+- forge calls `gitlab.js` with the AWS role ARN as its first argument, and the others with no arguments.
+- A missing script stops forge and deletes the half-made project.
+- The `templates/` folder and the template's `.git` folder are removed from the new project when it's done.
+
 ## Setting up deployment
 
 The pipeline is written for GitLab.com and deploys to EC2 instances through AWS Systems Manager (SSM), in `us-east-2`. Edit the generated files if you need something else.
