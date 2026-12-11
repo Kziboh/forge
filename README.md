@@ -3,7 +3,7 @@
 A command-line tool that creates a new Next.js project with Docker, a GitLab CI pipeline and deploy scripts already set up.
 
 ```bash
-forge --new my-app
+forge nextjs my-app
 ```
 
 ## Why it exists
@@ -73,7 +73,7 @@ npm uninstall -g @kziboh/forge
 ## Usage
 
 ```bash
-forge --new my-app
+forge nextjs my-app
 ```
 
 forge asks for an AWS role ARN. Press Enter to skip, and replace the placeholder in `.gitlab-ci.yml` later.
@@ -81,7 +81,7 @@ forge asks for an AWS role ARN. Press Enter to skip, and replace the placeholder
 To pass the ARN up front and skip the question:
 
 ```bash
-forge --new my-app --role-arn arn:aws:iam::123456789012:role/gitlab-ci-deploy
+forge nextjs my-app --role-arn arn:aws:iam::123456789012:role/gitlab-ci-deploy
 ```
 
 Then start the new project:
@@ -93,9 +93,9 @@ cp .env.example .env.local
 npm run dev
 ```
 
-| Option | Description |
+| Command or option | Description |
 |---|---|
-| `-n, --new <project-name>` | Name of the new project |
+| `nextjs <project-name>` | Create a new Next.js project (also `next`) |
 | `--role-arn <arn>` | AWS role the GitLab pipeline assumes |
 | `-V, --version` | Show the version |
 | `-h, --help` | Show help |
