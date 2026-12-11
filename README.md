@@ -8,7 +8,7 @@ forge nextjs my-app
 
 ## Demo
 
-![Running forge nextjs my-app, which clones the template, generates the Dockerfile, CI pipeline and deploy scripts, then lists the new project](docs/demo.gif)
+![forge demo](docs/demo.gif)
 
 ## Why it exists
 
