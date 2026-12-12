@@ -8,7 +8,7 @@ forge nextjs my-app
 
 ## Demo
 
-![forge demo](docs/demo.gif)
+![forge demo](https://raw.githubusercontent.com/Kziboh/forge/main/docs/demo.gif)
 
 ## Why it exists
 
